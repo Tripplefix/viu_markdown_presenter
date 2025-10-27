@@ -63,6 +63,7 @@ button{
     background-color:black;
     padding:16px;
     grid-row: span 3;
+    font-family: monospace;
 }
 #images{
     grid-row: span 3;
