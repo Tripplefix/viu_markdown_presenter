@@ -7,7 +7,7 @@ import SlidePreview from '@/components/SlidePreview'
 
 export default function Home() {
   const [markdown, setMarkdown] = useState(`---
-theme: default
+theme: viu
 ---
 
 # Welcome to VIU Markdown Presenter

@@ -1,0 +1,225 @@
+/* @theme viu */
+
+/* ------ FONT IMPORT ------ */
+@font-face {
+  font-family: 'HelNow';
+  src: url('../fonts/HelveticaNowDisplay.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'HelNow';
+  src: url('../fonts/HelveticaNowDisplayBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'HelNow';
+  src: url('../fonts/HelveticaNowDisplayBlack.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+}
+
+/* ------ ROOT VARIABLES ------ */
+:root {
+  /*sizes*/
+  width: 1600px;
+  height: 900px;
+  font-size: 40px; /* base rem size */
+  --default-margin: 1.8rem;
+  --heading-col-width: 1fr;
+    
+  /* Brand elements*/
+  --col-red: #FF2300;
+  --col-blue: #001327;
+  --col-white: #FFFFFF;
+  --col-gray100:#F3F4F6;
+  --col-gray200:#E5E7EB;
+  --logo: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 283.5 283.5"><path fill="%23000" d="M141.4,0h0c6.4,0,11.6,2,15.7,5.9,4.1,4,6.2,9,6.2,15s-2.1,11.1-6.2,15c-4.1,4-9.4,5.9-15.7,5.9s-11.6-2-15.6-5.9c-4-4-6.1-9-6.1-15s2-11.1,6.1-15,9.3-5.9,15.6-5.9h0ZM249.8,161.8l5.2,15.7h28.4v-113.4h-36.9v75.5c-5.6,9.7-12.3,14.5-20.1,14.5s-7.1-1.2-9-3.6c-2-2.4-2.9-6.7-2.9-12.7v-73.7h-36.9v78.3c0,12.3,2.9,21.9,8.8,28.8,5.8,6.9,14.5,10.3,25.8,10.3,16-.1,28.6-6.6,37.6-19.7h0ZM82.1,64.1l-21.9,76.2-21-76.2H0l38,113.4h43.7l36.7-112.4,4.8,14.4v97.9h36.9v-113.3h-78Z"/></svg>');
+
+  /* Defaults color scheme */
+  --bg: var(--col-gray100);
+  --fg: var(--col-blue);
+  --logo-col: var(--col-gray200);
+  --highlight: var(--col-red);
+
+  /* Global elements */
+  font-family:'HelNow',Helvetica;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1;
+}
+
+/* ------ LOGO PLACEMENT ------ */
+section::before {
+  content: "";
+  position: absolute; top: var(--default-margin); left: var(--default-margin);
+  width: 1.2rem; height: 1.2rem;
+  -webkit-mask: var(--logo) no-repeat center / contain;
+  mask: var(--logo) no-repeat center / contain;
+  pointer-events: none;
+  background-color:var(--logo-col);
+}
+
+/* ------ FONTS ------ */
+h1,h2,h3,h4,p,ul,ol,blockquote,pre,table{
+  margin:0;
+}
+h1,h2,h3{
+  font-weight: 800;
+  hyphens:auto;
+  hyphenate-limit-chars: 10 6 6;
+}
+h1,h2{
+  font-size:3.2rem;
+}
+h3{
+  font-size:2.4rem;
+}
+h4/*Subheadline*/{
+  font-size:0.6rem;
+  font-weight: 600;
+}
+/* Highlight colors for bold */
+section h1 b,
+section h2 b,
+section h3 b,
+section h1 strong,
+section h2 strong,
+section h3 strong {
+  color: var(--highlight);
+}
+p, li{
+  font-size:1.1rem;
+  font-weight: 600;
+  hyphens:auto;
+  hyphenate-limit-chars: 12 6 6;
+}
+ul{
+  list-style-type: none;;
+  padding:0;
+}
+li{
+  margin:0;
+}
+section * {
+  padding-top:0.5rem;
+}
+h1 + h1,
+h2 + h2,
+h3 + h3{
+  padding:0;
+}
+
+
+/* ------ COLOR SCHEMES BASED ON HEADINGS ------ */
+/* Red background on H1 */
+section:has(> h1){
+  --bg: var(--col-red) !important;
+  --fg: var(--col-white) !important;
+  --highlight: var(--col-blue) !important;
+  --logo-col: var(--col-white) !important;
+}
+/* Blue background on H2 */
+section:has(> h2) {
+  --bg: var(--col-blue) !important;
+  --fg: var(--col-white) !important;
+  --highlight: var(--col-red) !important;
+  --logo-col: var(--col-white) !important;
+}
+
+
+/* ------ LAYOUTS ------ */
+section{
+  display:grid;
+  grid-auto-flow: row;
+  grid-auto-rows: max-content;
+  align-content:end;
+  padding: var(--default-margin);
+  box-sizing:border-box;
+  text-align:right;
+}
+
+section:has(blockquote){
+  grid-template-rows: 1fr auto;
+  grid-template-columns: var(--heading-col-width) 1fr;
+  column-gap: var(--default-margin);
+}
+
+section:has(blockquote) > :not(blockquote){
+  grid-column: 1;
+  align-self: end;
+}
+
+section:has(blockquote) > blockquote{
+  grid-column:2;
+  display:flex;
+  flex-direction: column;
+  justify-content:flex-end;
+  grid-row: 1 / span 99;
+  text-align:left;
+}
+
+section blockquote{
+  display:flex;
+  flex-direction:column;
+}
+
+
+/* ------ DIRECTIVES ------ */
+/* WIDE */
+section.wide{
+  --heading-col-width: 0.5fr;
+}
+section.wide h1,
+section.wide h2,
+section.wide h3{
+  font-size:2rem;
+}
+
+/* SWITCHED */
+section.switched:has(blockquote) > :not(blockquote){
+  grid-column: 2;
+}
+section.switched:has(blockquote) > blockquote{
+  grid-column:1;
+}
+section.switched{
+  text-align:left;
+}
+section.switched:has(blockquote) > blockquote{
+  text-align:right;
+}
+
+/* TEXT_WHITE WHEN DARK IMAGE BACKGROUND*/
+section.text_white *{
+  --fg: var(--col-white) !important;
+}
+
+/* SMALLER HEADINGS */
+section.small-h h1,
+section.small-h h2{
+  font-size:2.4rem;
+}
+section.small-h h3{
+  font-size:2rem;
+}
+
+/* SMALLER P */
+section.small-p p,
+section.small-p li{
+  font-size:0.9rem;
+}
+
+/* CV */
+section.cv{
+  color: var(--col-white);
+}
+section.cv *{
+  text-align: right;
+}
+section.cv h1,
+section.cv h2,
+section.cv h3{
+  color: var(--col-red);
+}
