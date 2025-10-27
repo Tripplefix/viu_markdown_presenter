@@ -10,7 +10,7 @@ export default function MarkdownEditor({ value, onChange }: MarkdownEditorProps)
     <textarea
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full h-full p-4 border-0 resize-none focus:outline-none font-mono text-sm"
+      id="editor"
       placeholder="Write your slides in Markdown..."
     />
   )

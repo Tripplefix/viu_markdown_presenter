@@ -23,7 +23,7 @@ export default function SlidePreview({ markdown }: SlidePreviewProps) {
 
         // Load custom theme
         try {
-          const themeUrl = '/css/viu.css'
+          const themeUrl = '/marp_themes/viu.css'
           const res = await fetch(themeUrl)
           const themeCSS = await res.text()
           marp.themeSet.add(themeCSS)

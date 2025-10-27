@@ -33,49 +33,23 @@ Create beautiful presentations with Markdown!
 ---
 
 # Thank you!`)
-
   return (
-    <main className="h-screen flex">
-      {/* Left Column - Markdown Editor */}
-      <div className="w-1/3 border-r border-gray-300">
-        <div className="p-4 border-b border-gray-300">
-          <h2 className="text-lg font-semibold">Markdown Editor</h2>
-        </div>
-        <MarkdownEditor 
+    <div id="grid-container">
+      <h2>Editor</h2>
+      <h2>Images</h2>
+      <h2>Preview</h2>
+      <MarkdownEditor 
           value={markdown} 
           onChange={setMarkdown} 
         />
+      <ImageBrowser />
+      <SlidePreview markdown={markdown} />
+      <h2>Export</h2>
+      <div id="export-controls">
+        <button className="primary">as PDF</button>
+        <button className="secondary">as HTML</button>
       </div>
-
-      {/* Middle Column - Image Browser (Placeholder) */}
-      <div className="w-1/3 border-r border-gray-300">
-        <div className="p-4 border-b border-gray-300">
-          <h2 className="text-lg font-semibold">Images</h2>
-        </div>
-        <ImageBrowser />
-      </div>
-
-      {/* Right Column - Slide Preview */}
-      <div className="w-1/3 flex flex-col">
-        <div className="p-4 border-b border-gray-300">
-          <h2 className="text-lg font-semibold">Preview</h2>
-        </div>
-        <div className="flex-1 overflow-auto">
-          <SlidePreview markdown={markdown} />
-        </div>
-        
-        {/* Export Controls */}
-        <div className="p-4 border-t border-gray-300">
-          <div className="flex gap-2">
-            <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
-              Export PDF
-            </button>
-            <button className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
-              Export HTML
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
+    </div>
   )
+
 }
