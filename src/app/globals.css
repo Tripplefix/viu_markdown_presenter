@@ -70,3 +70,9 @@ button{
 #images{
     grid-row: span 3;
 }
+
+/* AI INSTRUCTIONS */
+#ai-instructions{
+    position:absolute;
+    top:5000px;
+}
