@@ -4,6 +4,7 @@ import { useState } from 'react'
 import MarkdownEditor from '@/components/MarkdownEditor'
 import ImageBrowser from '@/components/ImageBrowser'
 import SlidePreview from '@/components/SlidePreview'
+import Instruction from '@/components/Instruction'
 
 export default function Home() {
   const [markdown, setMarkdown] = useState(`---
@@ -33,15 +34,13 @@ Create beautiful presentations with Markdown!
 ---
 
 # Thank you!`)
-  return (
+return (
+  <>
     <div id="grid-container">
       <h2>Editor</h2>
       <h2>Images</h2>
       <h2>Preview</h2>
-      <MarkdownEditor 
-          value={markdown} 
-          onChange={setMarkdown} 
-        />
+      <MarkdownEditor value={markdown} onChange={setMarkdown} />
       <ImageBrowser />
       <SlidePreview markdown={markdown} />
       <h2>Export</h2>
@@ -50,6 +49,7 @@ Create beautiful presentations with Markdown!
         <button className="secondary">as HTML</button>
       </div>
     </div>
-  )
-
+    <Instruction />
+  </>
+)
 }
