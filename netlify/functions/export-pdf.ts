@@ -16,6 +16,10 @@ export const handler: Handler = async (event) => {
     const { markdown } = JSON.parse(event.body || '{}')
     if (!markdown) return { statusCode: 400, body: 'Missing markdown' }
 
+    // Recommended for AWS Lambda / Netlify
+    chromium.setHeadlessMode = true
+    chromium.setGraphicsMode = false
+
     const cwd = process.cwd()
     const themeCssPath = path.join(cwd, 'public', 'marp_themes', 'viu.css')
     const themeCSS = read(themeCssPath).toString('utf-8')
@@ -70,7 +74,7 @@ ${html}
     const executablePath = await chromium.executablePath()
 
     const browser = await puppeteer.launch({
-      args: chromium.args,
+      args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
       executablePath,
       headless: true,
     })

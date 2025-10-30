@@ -12,9 +12,10 @@
   node_bundler = "esbuild"
   included_files = [
     "public/marp_themes/viu.css",
-    "public/fonts/*"
+    "public/fonts/*",
+    "node_modules/@sparticuz/chromium/bin/**",
+    "node_modules/@sparticuz/chromium/lib/**"
   ]
-  external_node_modules = ["@sparticuz/chromium", "puppeteer-core"]
 
 [functions."export-pdf"]
   timeout = 26
