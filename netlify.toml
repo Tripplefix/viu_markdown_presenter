@@ -15,4 +15,6 @@
     "public/fonts/*"
   ]
   external_node_modules = ["@sparticuz/chromium", "puppeteer-core"]
+
+[functions."export-pdf"]
   timeout = 26
