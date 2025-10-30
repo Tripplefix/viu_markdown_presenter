@@ -73,6 +73,6 @@ button{
 
 /* AI INSTRUCTIONS */
 #ai-instructions{
-    position:absolute;
+    position:fixed;
     top:5000px;
 }

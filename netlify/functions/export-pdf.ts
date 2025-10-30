@@ -1,11 +1,50 @@
 import type { Handler } from '@netlify/functions'
 import { Marp } from '@marp-team/marp-core'
 import chromium from '@sparticuz/chromium'
-import puppeteer from 'puppeteer-core'
+import corePuppeteer from 'puppeteer-core'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const read = (p: string) => fs.readFileSync(p)
+const toBase64 = (buf: ArrayBuffer | Buffer) => Buffer.from(buf as any).toString('base64')
+
+async function loadTextFromPublic(relPath: string, host?: string) {
+  // Prefer HTTP (works well in Netlify / netlify dev proxy)
+  if (host) {
+    try {
+      const proto = host.includes('localhost') ? 'http' : 'https'
+      const url = `${proto}://${host}${relPath.startsWith('/') ? relPath : `/${relPath}`}`
+      const res = await fetch(url)
+      if (res.ok) return await res.text()
+    } catch {}
+  }
+  try {
+    const p = path.join(process.cwd(), relPath.startsWith('/') ? relPath.slice(1) : relPath)
+    return fs.readFileSync(p, 'utf-8')
+  } catch {
+    return ''
+  }
+}
+
+async function loadFontBase64(relPath: string, host?: string) {
+  if (host) {
+    try {
+      const proto = host.includes('localhost') ? 'http' : 'https'
+      const url = `${proto}://${host}${relPath.startsWith('/') ? relPath : `/${relPath}`}`
+      const res = await fetch(url)
+      if (res.ok) {
+        const ab = await res.arrayBuffer()
+        return toBase64(ab)
+      }
+    } catch {}
+  }
+  try {
+    const p = path.join(process.cwd(), relPath.startsWith('/') ? relPath.slice(1) : relPath)
+    const buf = fs.readFileSync(p)
+    return buf.toString('base64')
+  } catch {
+    return ''
+  }
+}
 
 export const handler: Handler = async (event) => {
   try {
@@ -16,47 +55,33 @@ export const handler: Handler = async (event) => {
     const { markdown } = JSON.parse(event.body || '{}')
     if (!markdown) return { statusCode: 400, body: 'Missing markdown' }
 
-    const cwd = process.cwd()
-    const themeCssPath = path.join(cwd, 'public', 'marp_themes', 'viu.css')
-    const themeCSS = read(themeCssPath).toString('utf-8')
+    const host = event.headers.host
 
-    // Embed fonts as base64 if present
-    const fontRegularPath = path.join(cwd, 'public', 'fonts', 'HelveticaNowDisplay.ttf')
-    const fontBoldPath = path.join(cwd, 'public', 'fonts', 'HelveticaNowDisplayBold.ttf')
-    const fontBlackPath = path.join(cwd, 'public', 'fonts', 'HelveticaNowDisplayBlack.ttf')
+    const themeCSS = await loadTextFromPublic('/marp_themes/viu.css', host)
+
+    const regular64 = await loadFontBase64('/fonts/HelveticaNowDisplay.ttf', host)
+    const bold64 = await loadFontBase64('/fonts/HelveticaNowDisplayBold.ttf', host)
+    const black64 = await loadFontBase64('/fonts/HelveticaNowDisplayBlack.ttf', host)
 
     const fontFaceParts: string[] = []
-    if (fs.existsSync(fontRegularPath)) {
-      const fontRegular = read(fontRegularPath)
-      fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${fontRegular.toString('base64')}') format('truetype');\n  font-weight: 400; font-style: normal; font-display: swap;\n}`)
-    }
-    if (fs.existsSync(fontBoldPath)) {
-      const fontBold = read(fontBoldPath)
-      fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${fontBold.toString('base64')}') format('truetype');\n  font-weight: 600; font-style: normal; font-display: swap;\n}`)
-    }
-    if (fs.existsSync(fontBlackPath)) {
-      const fontBlack = read(fontBlackPath)
-      fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${fontBlack.toString('base64')}') format('truetype');\n  font-weight: 800; font-style: normal; font-display: swap;\n}`)
-    }
+    if (regular64) fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${regular64}') format('truetype');\n  font-weight: 400; font-style: normal; font-display: swap;\n}`)
+    if (bold64) fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${bold64}') format('truetype');\n  font-weight: 600; font-style: normal; font-display: swap;\n}`)
+    if (black64) fontFaceParts.push(`@font-face {\n  font-family: 'HelNow';\n  src: url('data:font/ttf;base64,${black64}') format('truetype');\n  font-weight: 800; font-style: normal; font-display: swap;\n}`)
 
     const marp = new Marp({ html: true, emoji: { shortcode: true, unicode: true } })
-    marp.themeSet.add(themeCSS)
+    if (themeCSS) marp.themeSet.add(themeCSS)
 
-    const { html, css } = marp.render(markdown)
+        const { html, css } = marp.render(markdown)
 
-    const adjustedCSS = css
-      .replace(/div\.marpit\s*>\s*svg\s*>\s*foreignObject\s*>\s*section/g, 'section')
-      .replace(/div\.marpit\s*>\s*svg\s*>\s*foreignObject/g, 'div')
-
-    const doc = `<!DOCTYPE html>
+const doc = `<!DOCTYPE html>
 <html>
 <head>
 <meta charSet="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
 ${fontFaceParts.join('\n')}
-${themeCSS}
-${adjustedCSS}
+/* Use Marp’s compiled CSS only */
+${css}
 html, body { margin: 0; padding: 0; background: #fff; }
 </style>
 </head>
@@ -67,11 +92,27 @@ ${html}
 </body>
 </html>`
 
-    const executablePath = await chromium.executablePath()
+    // Try Sparticuz Chromium first; if it throws (common in local dev CJS builds), fall back to full Puppeteer
+    let executablePath: string | undefined
+    try {
+      executablePath = await chromium.executablePath()
+    } catch {
+      executablePath = undefined
+    }
+
+    let puppeteer: any = corePuppeteer
+    if (!executablePath) {
+      try {
+        const full = await import('puppeteer')
+        puppeteer = (full as any).default
+      } catch (e) {
+        return { statusCode: 500, body: 'Puppeteer not available locally. Install it with: npm i -D puppeteer' }
+      }
+    }
 
     const browser = await puppeteer.launch({
       args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
-      executablePath,
+      executablePath: executablePath || undefined,
       headless: true,
     })
 

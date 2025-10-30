@@ -24,32 +24,65 @@ async function exportPdf(markdown: string) {
 
 export default function Home() {
   const [markdown, setMarkdown] = useState(`---
+marp: true
 theme: viu
----
-
-# Welcome to VIU Markdown Presenter
-
-Create beautiful presentations with Markdown!
+lang: "de-CH"
 
 ---
-
-## Features
-
-- **Live Preview**: See your slides update in real-time
-- **Markdown Support**: Write slides using simple Markdown syntax
-- **Export Options**: Export to PDF or HTML
+# Titelslides
 
 ---
-
-## Getting Started
-
-1. Write your slides in the editor
-2. Preview them on the right
-3. Export when ready!
+#### Mit Untertitel
+# Titelslides **Highlight**
 
 ---
+## Zwischenslides
 
-# Thank you!`)
+---
+#### Mit Untertitel
+## Zwischenslides **Highlight**
+
+---
+### Inhaltsslides
+
+---
+#### Mit Untertitel
+### Inhaltslides **Highlight**
+
+---
+#### Mit Untertitel
+### Contentslides
+> 2-Spaltiges Layout
+
+---
+#### Mit Untertitel
+### Contentslides
+> - Mit Aufzählung
+> - Lorem Ipsum
+> - Dolorem sit Amet
+
+---
+<!-- _class: switched -->
+#### Mit Untertitel
+### Contentslides Geswitched
+> 2-Spaltiges Layout
+
+---
+<!-- _class: wide -->
+#### Mit Untertitel
+### Contentslides
+> 2-Spaltiges Layout (breit)
+
+---
+<!-- _class: small-h -->
+#### Mit Untertitel
+## Inhaltslides mit kleineren Titeln
+
+---
+<!-- _class: small-p -->
+#### Mit Untertitel
+### Contentslides
+> 2-Spaltiges Layout mit kleinerem Lauftext`)
   return (
   <>
     <div id="grid-container">
