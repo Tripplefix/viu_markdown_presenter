@@ -90,14 +90,17 @@ ${html}
 </body>
 </html>`
 
-    const isNetlify = process.env.NETLIFY === 'true'
-    const isLocal = process.env.NETLIFY_LOCAL === 'true' || (host || '').includes('localhost')
+    const isLocalHost = (host || '').includes('localhost')
 
-    if (isNetlify && !isLocal) {
-      const execPath = await chromium.executablePath()
-      if (!execPath) {
-        return { statusCode: 500, body: 'Chromium executablePath not found in production bundle.' }
-      }
+    // Prefer Sparticuz Chromium whenever available
+    let execPath: string | undefined
+    try {
+      execPath = await chromium.executablePath()
+    } catch {
+      execPath = undefined
+    }
+
+    if (!isLocalHost && execPath) {
       const browser = await corePuppeteer.launch({
         args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
         executablePath: execPath,
@@ -118,6 +121,11 @@ ${html}
       }
     }
 
+    if (!isLocalHost && !execPath) {
+      return { statusCode: 500, body: 'Chromium executablePath was not resolved in production. Ensure @sparticuz/chromium is bundled (see netlify.toml included_files).' }
+    }
+
+    // Local dev: use full Puppeteer
     const { default: puppeteer } = await import('puppeteer')
     const browser = await puppeteer.launch({ headless: true })
     const page = await browser.newPage()
