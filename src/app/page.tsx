@@ -6,6 +6,22 @@ import ImageBrowser from '@/components/ImageBrowser'
 import SlidePreview from '@/components/SlidePreview'
 import Instruction from '@/components/Instruction'
 
+async function exportPdf(markdown: string) {
+  const res = await fetch('/.netlify/functions/export-pdf', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ markdown }),
+  })
+  if (!res.ok) throw new Error(await res.text())
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'slides.pdf'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export default function Home() {
   const [markdown, setMarkdown] = useState(`---
 theme: viu
@@ -34,28 +50,9 @@ Create beautiful presentations with Markdown!
 ---
 
 # Thank you!`)
-  async function exportPdf() {
-    const res = await fetch('/.netlify/functions/export-pdf', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ markdown }),
-    })
-    if (!res.ok) {
-      const errText = await res.text()
-      throw new Error(errText)
-    }
-    const blob = await res.blob()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'slides.pdf'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
   return (
-    <>
-      <div id="grid-container">
+  <>
+    <div id="grid-container">
       <h2>Editor</h2>
       <h2>Images</h2>
       <h2>Preview</h2>
@@ -64,11 +61,11 @@ Create beautiful presentations with Markdown!
       <SlidePreview markdown={markdown} />
       <h2>Export</h2>
       <div id="export-controls">
-        <button className="primary" onClick={exportPdf}>as PDF</button>
+        <button className="primary" onClick={() => exportPdf(markdown)}>as PDF</button>
         <button className="secondary">as HTML</button>
       </div>
     </div>
     <Instruction />
   </>
-)
+  )
 }
