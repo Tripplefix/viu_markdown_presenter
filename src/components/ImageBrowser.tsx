@@ -6,7 +6,7 @@ export default function ImageBrowser() {
       <div className="text-center">
         <div className="text-4xl mb-2">📁</div>
         <p>Image browser</p>
-        <p className="text-sm mt-2">SharePoint integration coming soon</p>
+        <p className="text-sm mt-2">(Coming soon)</p>
       </div>
     </div>
   )

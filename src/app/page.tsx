@@ -94,8 +94,8 @@ lang: "de-CH"
       <SlidePreview markdown={markdown} />
       <h2>Export</h2>
       <div id="export-controls">
-        <button className="primary" onClick={() => exportPdf(markdown)}>as PDF</button>
-        <button className="secondary">as HTML</button>
+        <button className="secondary" onClick={() => exportPdf(markdown)}>as PDF</button>
+        <button className="primary">as HTML (coming soon)</button>
       </div>
     </div>
     <Instruction />
