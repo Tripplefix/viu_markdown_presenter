@@ -8,7 +8,6 @@ import path from 'node:path'
 const toBase64 = (buf: ArrayBuffer | Buffer) => Buffer.from(buf as any).toString('base64')
 
 async function loadTextFromPublic(relPath: string, host?: string) {
-  // Prefer HTTP (works well in Netlify / netlify dev proxy)
   if (host) {
     try {
       const proto = host.includes('localhost') ? 'http' : 'https'
@@ -71,16 +70,15 @@ export const handler: Handler = async (event) => {
     const marp = new Marp({ html: true, emoji: { shortcode: true, unicode: true } })
     if (themeCSS) marp.themeSet.add(themeCSS)
 
-        const { html, css } = marp.render(markdown)
+    const { html, css } = marp.render(markdown)
 
-const doc = `<!DOCTYPE html>
+    const doc = `<!DOCTYPE html>
 <html>
 <head>
 <meta charSet="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <style>
 ${fontFaceParts.join('\n')}
-/* Use Marp’s compiled CSS only */
 ${css}
 html, body { margin: 0; padding: 0; background: #fff; }
 </style>
@@ -92,44 +90,47 @@ ${html}
 </body>
 </html>`
 
-    // Try Sparticuz Chromium first; if it throws (common in local dev CJS builds), fall back to full Puppeteer
-    let executablePath: string | undefined
-    try {
-      executablePath = await chromium.executablePath()
-    } catch {
-      executablePath = undefined
-    }
+    // Determine environment: Netlify prod vs local dev (netlify dev)
+    const isNetlify = process.env.NETLIFY === 'true'
+    const isLocal = process.env.NETLIFY_LOCAL === 'true' || (host || '').includes('localhost')
 
-    let puppeteer: any = corePuppeteer
-    if (!executablePath) {
-      try {
-        const full = await import('puppeteer')
-        puppeteer = (full as any).default
-      } catch (e) {
-        return { statusCode: 500, body: 'Puppeteer not available locally. Install it with: npm i -D puppeteer' }
+    if (isNetlify && !isLocal) {
+      // Force Sparticuz Chromium in Netlify production
+      const execPath = await chromium.executablePath()
+      const browser = await corePuppeteer.launch({
+        args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
+        executablePath: execPath,
+        headless: true,
+      })
+      const page = await browser.newPage()
+      await page.setContent(doc, { waitUntil: 'networkidle0' })
+      const pdfData = await page.pdf({ printBackground: true, preferCSSPageSize: true })
+      await browser.close()
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': 'attachment; filename="slides.pdf"',
+        },
+        body: Buffer.from(pdfData as any).toString('base64'),
+        isBase64Encoded: true,
       }
     }
 
-    const browser = await puppeteer.launch({
-      args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
-      executablePath: executablePath || undefined,
-      headless: true,
-    })
-
+    // Local development fallback: use full Puppeteer (system Chrome managed by Puppeteer)
+    const { default: puppeteer } = await import('puppeteer')
+    const browser = await puppeteer.launch({ headless: true })
     const page = await browser.newPage()
     await page.setContent(doc, { waitUntil: 'networkidle0' })
     const pdfData = await page.pdf({ printBackground: true, preferCSSPageSize: true })
     await browser.close()
-
-    const pdfBuffer = Buffer.from(pdfData as any)
-
     return {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="slides.pdf"',
       },
-      body: pdfBuffer.toString('base64'),
+      body: Buffer.from(pdfData as any).toString('base64'),
       isBase64Encoded: true,
     }
   } catch (err: any) {
