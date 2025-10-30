@@ -90,13 +90,14 @@ ${html}
 </body>
 </html>`
 
-    // Determine environment: Netlify prod vs local dev (netlify dev)
     const isNetlify = process.env.NETLIFY === 'true'
     const isLocal = process.env.NETLIFY_LOCAL === 'true' || (host || '').includes('localhost')
 
     if (isNetlify && !isLocal) {
-      // Force Sparticuz Chromium in Netlify production
       const execPath = await chromium.executablePath()
+      if (!execPath) {
+        return { statusCode: 500, body: 'Chromium executablePath not found in production bundle.' }
+      }
       const browser = await corePuppeteer.launch({
         args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
         executablePath: execPath,
@@ -117,7 +118,6 @@ ${html}
       }
     }
 
-    // Local development fallback: use full Puppeteer (system Chrome managed by Puppeteer)
     const { default: puppeteer } = await import('puppeteer')
     const browser = await puppeteer.launch({ headless: true })
     const page = await browser.newPage()
