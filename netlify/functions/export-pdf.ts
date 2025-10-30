@@ -16,10 +16,6 @@ export const handler: Handler = async (event) => {
     const { markdown } = JSON.parse(event.body || '{}')
     if (!markdown) return { statusCode: 400, body: 'Missing markdown' }
 
-    // Recommended for AWS Lambda / Netlify
-    chromium.setHeadlessMode = true
-    chromium.setGraphicsMode = false
-
     const cwd = process.cwd()
     const themeCssPath = path.join(cwd, 'public', 'marp_themes', 'viu.css')
     const themeCSS = read(themeCssPath).toString('utf-8')
