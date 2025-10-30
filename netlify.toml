@@ -7,3 +7,12 @@
 
 [build.environment]
   NODE_VERSION = "18"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = [
+    "public/marp_themes/viu.css",
+    "public/fonts/*"
+  ]
+  external_node_modules = ["@sparticuz/chromium", "puppeteer-core"]
+  timeout = 26

@@ -34,9 +34,28 @@ Create beautiful presentations with Markdown!
 ---
 
 # Thank you!`)
-return (
-  <>
-    <div id="grid-container">
+  async function exportPdf() {
+    const res = await fetch('/.netlify/functions/export-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markdown }),
+    })
+    if (!res.ok) {
+      const errText = await res.text()
+      throw new Error(errText)
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'slides.pdf'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <>
+      <div id="grid-container">
       <h2>Editor</h2>
       <h2>Images</h2>
       <h2>Preview</h2>
@@ -45,7 +64,7 @@ return (
       <SlidePreview markdown={markdown} />
       <h2>Export</h2>
       <div id="export-controls">
-        <button className="primary">as PDF</button>
+        <button className="primary" onClick={exportPdf}>as PDF</button>
         <button className="secondary">as HTML</button>
       </div>
     </div>
