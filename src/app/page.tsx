@@ -6,22 +6,6 @@ import ImageBrowser from '@/components/ImageBrowser'
 import SlidePreview from '@/components/SlidePreview'
 import Instruction from '@/components/Instruction'
 
-async function exportPdf(markdown: string) {
-  const res = await fetch('/.netlify/functions/export-pdf', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ markdown }),
-  })
-  if (!res.ok) throw new Error(await res.text())
-  const blob = await res.blob()
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = 'slides.pdf'
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
 export default function Home() {
   const [markdown, setMarkdown] = useState(`---
 marp: true
@@ -94,7 +78,7 @@ lang: "de-CH"
       <SlidePreview markdown={markdown} />
       <h2>Export</h2>
       <div id="export-controls">
-        <button className="secondary" onClick={() => exportPdf(markdown)}>as PDF</button>
+        <button className="secondary" onClick={() => {}}>as PDF</button>
         <button className="primary">as HTML (coming soon)</button>
       </div>
     </div>
