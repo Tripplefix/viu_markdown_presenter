@@ -13,8 +13,8 @@ interface MarkdownEditorProps {
 
 const editorBg = EditorView.theme(
   {
-    '&': { backgroundColor: 'var(--col-blue)' },          // editor root
-    '.cm-scroller': { backgroundColor: 'var(--col-blue)' } // scrolling area
+    '&': { backgroundColor: 'var(--col-bg)' },          // editor root
+    '.cm-scroller': { backgroundColor: 'var(--col-bg)' } // scrolling area
   },
   { dark: true }                                    // keep dark contrast rules
 )
