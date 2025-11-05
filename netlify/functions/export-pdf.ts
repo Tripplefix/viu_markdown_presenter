@@ -114,7 +114,7 @@ ${html}
           '--disable-gpu',
         ],
         executablePath: execPath,
-        headless: chromium.headless,
+        headless: true,
       })
       const page = await browser.newPage()
       await page.setContent(doc, { waitUntil: 'networkidle0' })
