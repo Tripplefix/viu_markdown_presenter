@@ -95,8 +95,22 @@ ${html}
     // Prefer Sparticuz Chromium whenever available
     let execPath: string | undefined
     try {
+      // Configure Chromium for serverless environment
+      if (!isLocalHost) {
+        // Disable graphics mode (optional, but can help in serverless)
+        ;(chromium as any).setGraphicsMode = false
+        // Try to load fonts if available (optional)
+        try {
+          await chromium.font('/var/task/fonts')
+        } catch (fontErr) {
+          // Font path not critical, continue
+          console.log('Font path setup skipped')
+        }
+      }
       execPath = await chromium.executablePath()
-    } catch {
+      console.log('Chromium executable path:', execPath)
+    } catch (err: any) {
+      console.error('Failed to get Chromium executable path:', err)
       execPath = undefined
     }
 
@@ -112,6 +126,29 @@ ${html}
           '--no-zygote',
           '--single-process',
           '--disable-gpu',
+          '--disable-extensions',
+          '--disable-background-networking',
+          '--disable-background-timer-throttling',
+          '--disable-backgrounding-occluded-windows',
+          '--disable-breakpad',
+          '--disable-component-extensions-with-background-pages',
+          '--disable-features=TranslateUI',
+          '--disable-hang-monitor',
+          '--disable-ipc-flooding-protection',
+          '--disable-popup-blocking',
+          '--disable-prompt-on-repost',
+          '--disable-renderer-backgrounding',
+          '--disable-sync',
+          '--disable-web-resources',
+          '--enable-features=NetworkService,NetworkServiceInProcess',
+          '--force-color-profile=srgb',
+          '--hide-scrollbars',
+          '--ignore-certificate-errors',
+          '--metrics-recording-only',
+          '--mute-audio',
+          '--no-default-browser-check',
+          '--no-pings',
+          '--use-mock-keychain',
         ],
         executablePath: execPath,
         headless: true,
