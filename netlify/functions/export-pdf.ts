@@ -102,9 +102,19 @@ ${html}
 
     if (!isLocalHost && execPath) {
       const browser = await corePuppeteer.launch({
-        args: [...chromium.args, '--no-sandbox', '--disable-setuid-sandbox'],
+        args: [
+          ...chromium.args,
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--no-first-run',
+          '--no-zygote',
+          '--single-process',
+          '--disable-gpu',
+        ],
         executablePath: execPath,
-        headless: true,
+        headless: chromium.headless,
       })
       const page = await browser.newPage()
       await page.setContent(doc, { waitUntil: 'networkidle0' })

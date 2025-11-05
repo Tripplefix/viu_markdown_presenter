@@ -19,3 +19,4 @@
 
 [functions."export-pdf"]
   timeout = 26
+  memory = 3008
