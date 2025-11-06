@@ -2,7 +2,7 @@
 
 import CodeMirror from '@uiw/react-codemirror'
 import { markdown } from '@codemirror/lang-markdown'
-import { oneDark } from '@codemirror/theme-one-dark'
+import { boysAndGirls } from 'thememirror';
 import { EditorView } from '@codemirror/view'
 import { minimalSetup } from 'codemirror'
 
@@ -26,11 +26,10 @@ export default function MarkdownEditor({ value, onChange }: MarkdownEditorProps)
         value={value}
         height="100%"
         basicSetup={false}
-        theme="dark"  
         extensions={[
           minimalSetup,
           markdown(),
-          oneDark,
+          boysAndGirls,
           editorBg,
           EditorView.lineWrapping,
         ]}
