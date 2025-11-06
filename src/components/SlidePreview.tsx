@@ -51,8 +51,8 @@ export default function SlidePreview({ markdown }: SlidePreviewProps) {
               margin-bottom: 2rem;
             }
             svg[data-marpit-svg] {
-              border: 2px solid #d1d5db !important;
-              border-radius: 4px !important;
+              border: 1px solid #000000 !important;
+              border-radius: 0px !important;
               box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
               display: block !important;
             }
