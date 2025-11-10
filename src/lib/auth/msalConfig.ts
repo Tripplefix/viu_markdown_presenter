@@ -11,7 +11,7 @@ export const msalConfig: Configuration = {
   auth: {
     clientId: process.env.NEXT_PUBLIC_AZURE_CLIENT_ID || '', // Your Application (client) ID
     authority: `https://login.microsoftonline.com/${process.env.NEXT_PUBLIC_AZURE_TENANT_ID || 'common'}`, // Your Directory (tenant) ID
-    redirectUri: process.env.NEXT_PUBLIC_AZURE_REDIRECT_URI || 'http://localhost:3000', // Must match Azure AD app registration
+    redirectUri: process.env.NEXT_PUBLIC_AZURE_REDIRECT_URI || 'http://localhost:8888', // Must match Azure AD app registration
   },
   cache: {
     cacheLocation: 'sessionStorage', // Store tokens in session storage (cleared on browser close)

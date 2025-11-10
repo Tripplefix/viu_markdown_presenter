@@ -1,0 +1,27 @@
+{
+  "name": "viu-marp-websocket-server",
+  "version": "1.0.0",
+  "description": "WebSocket server for VIU Marp real-time collaboration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "yjs": "^13.6.18",
+    "y-protocols": "^1.0.6",
+    "lib0": "^0.2.98",
+    "ws": "^8.18.0"
+  },
+  "keywords": [
+    "yjs",
+    "websocket",
+    "collaboration",
+    "crdt"
+  ],
+  "author": "",
+  "license": "MIT"
+}
